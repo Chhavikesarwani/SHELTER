@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHELTER - Safety Companion</title>
+
+<style>
+:root {
+  --pink:#e91e63;
+  --bg:#fff8fb;
+  --card:#fff;
+  --text:#38182a;
+  --line:#f2c9da;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:16px Arial;
+  padding-bottom:75px;
+}
+body.dark {
+  --bg:#17111f;
+  --card:#251c30;
+  --text:#fff;
+  --line:#463653;
+}
+header {
+  background:linear-gradient(120deg,#e91e63,#f48fb1);
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+main {max-width:760px;margin:auto;padding:12px}
+.screen {display:none}
+.screen.active {display:block}
+.card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:16px;
+  margin:12px 0;
+}
+.center {text-align:center}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:10px;
+  padding:11px;
+  font-size:15px;
+}
+.button {background:var(--pink);color:white}
+.secondary {
+  background:transparent;
+  color:var(--pink);
+  border:1px solid var(--pink);
+}
+.sos {
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  background:#c62828;
+  color:white;
+  font-size:38px;
+  font-weight:bold;
+}
+input,select {
+  width:100%;
+  padding:11px;
+  margin:7px 0;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--card);
+  color:var(--text);
+}
+label {display:block;margin-top:10px;font-weight:bold}
+.nav {
+  position:fixed;
+  bottom:0;
+  width:100%;
+  display:flex;
+  background:var(--card);
+  border-top:1px solid var(--line);
+}
+.nav button {
+  flex:1;
+  background:transparent;
+  color:var(--text);
+  font-size:12px;
+}
+.nav button.active {color:var(--pink);font-weight:bold}
+.post {border-left:4px solid var(--pink);padding-left:12px}
+.message {
+  background:#fde7f1;
+  padding:10px;
+  margin:8px 0;
+  border-radius:10px;
+}
+.muted {color:#886176;font-size:13px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h2>SHELTER</h2>
+    <small>Never Alone. Always Protected.</small>
+  </div>
+  <button onclick="toggleTheme()">☾ Theme</button>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+  <div class="card center">
+    <button class="sos" onclick="activateSOS()">SOS</button>
+    <p>Tap to open emergency workflow</p>
+    <b>Prototype Demo Mode</b>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <b>Safety Status</b>
+      <p id="status">All Clear</p>
+    </div>
+    <div class="card">
+      <b>GPS Location</b>
+      <p id="gps">Not checked</p>
+      <button class="button secondary" onclick="getLocation()">Check GPS</button>
+    </div>
+  </div>
+
+  <h3>Quick Actions</h3>
+  <div class="grid">
+    <button class="card" onclick="go('journey')">🧭 Safe Journey</button>
+    <button class="card" onclick="go('voice')">🎙️ Voice SOS</button>
+    <button class="card" onclick="go('translate')">🌐 Translator</button>
+    <button class="card" onclick="go('ai')">💜 AI Assistant</button>
+    <button class="card" onclick="go('community')">👥 Community</button>
+    <button class="card" onclick="go('profile')">👤 Contacts</button>
+  </div>
+
+  <div class="card">
+    <b>Safety Tip</b>
+    <p>Share your journey with someone you trust and prefer well-lit public places.</p>
+  </div>
+  <p class="muted">Demo: No real emergency calls or messages are sent.</p>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey" class="screen">
+  <div class="card">
+    <h2>Safe Journey</h2>
+    <label>Destination</label>
+    <input id="dest" placeholder="Enter destination">
+
+    <label>Arrival Time</label>
+    <input id="eta" type="time">
+
+    <label>Check-in Interval</label>
+    <select id="interval">
+      <option>5</option>
+      <option selected>15</option>
+      <option>30</option>
+    </select>
+
+    <button class="button" onclick="startJourney()">Start Journey</button>
+  </div>
+  <div class="card" id="journeyState">No active journey.</div>
+</section>
+
+<!-- VOICE SOS -->
+<section id="voice" class="screen">
+  <div class="card">
+    <h2>Voice SOS</h2>
+    <label>Trigger Phrase</label>
+    <input id="trigger" value="Can you bring my charger?">
+
+    <label>Test Phrase</label>
+    <input id="spoken" placeholder="Enter a phrase">
+
+    <button class="button" onclick="testVoice()">Test Phrase</button>
+    <p id="voiceResult"></p>
+  </div>
+</section>
+
+<!-- TRANSLATOR -->
+<section id="translate" class="screen">
+  <div class="card">
+    <h2>Emergency Translator</h2>
+    <label>Select Language</label>
+    <select id="language" onchange="showPhrases()">
+      <option value="hi">Hindi</option>
+      <option value="en">English</option>
+      <option value="mr">Marathi</option>
+    </select>
+    <div id="phrases"></div>
+  </div>
+</section>
+
+<!-- AI ASSISTANT -->
+<section id="ai" class="screen">
+  <div class="card">
+    <h2>Safety Assistant</h2>
+    <p class="muted">A simple AI-style demo assistant.</p>
+    <div id="chat"></div>
+    <input id="question" placeholder="Ask a safety question">
+    <button class="button" onclick="ask()">Send</button>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community" class="screen">
+  <div class="card">
+    <h2>Community Alerts</h2>
+    <div id="posts">
+      <div class="post">
+        <b>Lighting Issue</b>
+        <p>Street lights reported off near a pedestrian path.</p>
+        <small>Sample alert - unverified</small>
+      </div>
+    </div>
+
+    <label>Share an Alert</label>
+    <input id="newPost" placeholder="Write an alert">
+    <button class="button" onclick="postAlert()">Add Alert</button>
+  </div>
+</section>
+
+<!-- CONTACTS -->
+<section id="profile" class="screen">
+  <div class="card">
+    <h2>Trusted Contacts</h2>
+    <div id="contacts"></div>
+
+    <label>Contact Name</label>
+    <input id="contactName" placeholder="Name">
+
+    <label>Phone Number</label>
+    <input id="contactPhone" placeholder="Phone">
+
+    <button class="button" onclick="addContact()">Add Contact</button>
+  </div>
+</section>
+
+</main>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <button class="active" data-page="home" onclick="go('home')">🏠<br>Home</button>
+  <button data-page="journey" onclick="go('journey')">🧭<br>Journey</button>
+  <button data-page="ai" onclick="go('ai')">💜<br>Assistant</button>
+  <button data-page="community" onclick="go('community')">👥<br>Community</button>
+  <button data-page="profile" onclick="go('profile')">👤<br>Profile</button>
+</nav>
+
+<script>
+
+// LANGUAGE DATA
+const phrases = {
+  hi:[
+    "मैं खतरे में हूँ।",
+    "कृपया पुलिस को बुलाएं।",
+    "कोई मेरा पीछा कर रहा है।",
+    "मुझे चिकित्सा सहायता चाहिए।"
+  ],
+  en:[
+    "I am in danger.",
+    "Please call the police.",
+    "Someone is following me.",
+    "I need medical assistance."
+  ],
+  mr:[
+    "मी धोक्यात आहे.",
+    "कृपया पोलिसांना बोलवा.",
+    "कोणीतरी माझा पाठलाग करत आहे.",
+    "मला वैद्यकीय मदत हवी आहे."
+  ]
+};
+
+let contacts = ["Trusted Contact (Demo)"];
+let theme = false;
+
+// NAVIGATION
+function go(page) {
+  document.querySelectorAll('.screen').forEach(s =>
+    s.classList.toggle('active',s.id===page)
+  );
+
+  document.querySelectorAll('.nav button').forEach(b =>
+    b.classList.toggle('active',b.dataset.page===page)
+  );
+
+  if(page==='profile') renderContacts();
+  if(page==='translate') showPhrases();
+}
+
+// SOS
+function activateSOS() {
+  document.getElementById('status').textContent="SOS Activated (Demo)";
+  alert("SOS DEMO ACTIVATED!\nNo real messages or calls are sent. For a real emergency in India, call 112.");
+}
+
+// GPS
+function getLocation() {
+  const out=document.getElementById('gps');
+
+  if(!navigator.geolocation) {
+    out.textContent="GPS not supported";
+    return;
+  }
+
+  out.textContent="Requesting permission...";
+
+  navigator.geolocation.getCurrentPosition(
+    p => out.textContent =
+      p.coords.latitude.toFixed(4)+", "+
+      p.coords.longitude.toFixed(4),
+    () => out.textContent="Location unavailable"
+  );
+}
+
+// SAFE JOURNEY
+function startJourney() {
+  const d=document.getElementById('dest').value.trim();
+
+  if(!d) {
+    alert("Enter destination first");
+    return;
+  }
+
+  const eta=document.getElementById('eta').value;
+  const interval=document.getElementById('interval').value;
+
+  document.getElementById('journeyState').innerHTML=`
+    <b>Journey Active</b>
+    <p>Destination: ${escapeHTML(d)}</p>
+    <p>Arrival: ${eta||'Not set'}</p>
+    <p>Check-in: Every ${interval} minutes</p>
+    <button class="button" onclick="checkIn()">I Am Safe</button>
+    <button class="button secondary" onclick="endJourney()">End Journey</button>
+  `;
+}
+
+function checkIn() {
+  alert("Safety check-in recorded!");
+}
+
+function endJourney() {
+  document.getElementById('journeyState').textContent="No active journey.";
+}
+
+// VOICE SOS DEMO
+function testVoice() {
+  const a=document.getElementById('trigger').value.trim().toLowerCase();
+  const b=document.getElementById('spoken').value.trim().toLowerCase();
+
+  if(a && b.includes(a)) {
+    document.getElementById('voiceResult').textContent="Trigger phrase matched!";
+    activateSOS();
+  } else {
+    document.getElementById('voiceResult').textContent="No phrase matched.";
+  }
+}
+
+// TRANSLATOR
+function showPhrases() {
+  const lang=document.getElementById('language').value;
+
+  document.getElementById('phrases').innerHTML=
+    phrases[lang].map((p,i)=>`
+      <div class="card">
+        <b>${p}</b><br><br>
+        <button class="button secondary"
+          onclick="speak(${JSON.stringify(p)},'${lang}')">
+          🔊 Read Aloud
+        </button>
+      </div>
+    `).join('');
+}
+
+function speak(text,lang) {
+  if(!('speechSynthesis' in window)) {
+    alert("Speech not supported");
+    return;
+  }
+
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang={hi:'hi-IN',en:'en-IN',mr:'mr-IN'}[lang];
+  speechSynthesis.speak(u);
+}
+
+// SAFETY ASSISTANT
+function ask() {
+  const q=document.getElementById('question').value.trim();
+  if(!q) return;
+
+  const chat=document.getElementById('chat');
+
+  chat.innerHTML+=`
+    <div class="message"><b>You:</b> ${escapeHTML(q)}</div>
+    <div class="message"><b>SHELTER:</b> ${escapeHTML(reply(q))}</div>
+  `;
+
+  document.getElementById('question').value='';
+}
+
+function reply(q) {
+  q=q.toLowerCase();
+
+  if(q.includes('follow'))
+    return "Move toward a well-lit public place and contact someone you trust.";
+
+  if(q.includes('cab'))
+    return "Check the vehicle number and driver details against your booking.";
+
+  if(q.includes('danger') || q.includes('help'))
+    return "If you are in immediate danger, call 112 or seek nearby assistance.";
+
+  return "Stay in public places, inform trusted people and avoid isolated routes.";
+}
+
+// COMMUNITY ALERTS
+function postAlert() {
+  const t=document.getElementById('newPost').value.trim();
+  if(!t) return;
+
+  document.getElementById('posts').innerHTML+=`
+    <div class="post">
+      <b>Community Alert</b>
+      <p>${escapeHTML(t)}</p>
+      <small>Demo post - unverified</small>
+    </div>
+  `;
+
+  document.getElementById('newPost').value='';
+}
+
+// CONTACTS
+function renderContacts() {
+  document.getElementById('contacts').innerHTML=
+    contacts.map(c=>`<p>• ${escapeHTML(c)}</p>`).join('');
+}
+
+function addContact() {
+  const n=document.getElementById('contactName').value.trim();
+  const p=document.getElementById('contactPhone').value.trim();
+
+  if(!n || !p) {
+    alert("Enter name and phone number");
+    return;
+  }
+
+  contacts.push(n+" - "+p);
+  renderContacts();
+
+  document.getElementById('contactName').value='';
+  document.getElementById('contactPhone').value='';
+}
+
+// DARK MODE
+function toggleTheme() {
+  theme=!theme;
+  document.body.classList.toggle('dark',theme);
+}
+
+// HTML SAFETY
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+showPhrases();
+
+</script>
+</body>
+</html>
